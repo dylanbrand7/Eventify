@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# The single pass/fail check: package tests + app build + app unit tests.
+# Prints one line on success; on failure prints only the relevant errors.
+# Used by people, by Claude (Stop hook, test-runner agent) and by CI.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+source scripts/lib.sh
+
+log="$(mktemp -t eventify-check)"
+trap 'rm -f "$log"' EXIT
+
+# 1. EventifyKit: fast, runs on the Mac.
+if ! swift test --package-path Packages/EventifyKit >"$log" 2>&1; then
+    echo "FAIL: EventifyKit tests"
+    summarize_failures "$log"
+    exit 1
+fi
+
+# 2. App target: build + unit tests on a simulator. Build only, until the EventifyTests target exists.
+if [[ -d Eventify.xcodeproj ]]; then
+    if [[ -d EventifyTests ]]; then
+        action=(test -only-testing:EventifyTests -destination "$SIM_DESTINATION")
+    else
+        action=(build -destination "generic/platform=iOS Simulator")
+    fi
+    if ! xcodebuild "${action[@]}" -quiet \
+        -project Eventify.xcodeproj -scheme Eventify \
+        >"$log" 2>&1; then
+        echo "FAIL: app build or unit tests ($SIM_DESTINATION)"
+        summarize_failures "$log"
+        exit 1
+    fi
+fi
+
+echo "PASS"

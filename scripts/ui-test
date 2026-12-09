@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# UI tests (XCTest + XCUIAutomation) against recorded sample data. Slower; CI runs them on main and nightly.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+source scripts/lib.sh
+
+log="$(mktemp -t eventify-ui)"
+trap 'rm -f "$log"' EXIT
+
+if ! xcodebuild test -quiet \
+    -project Eventify.xcodeproj -scheme Eventify \
+    -destination "$SIM_DESTINATION" \
+    -only-testing:EventifyUITests \
+    >"$log" 2>&1; then
+    echo "FAIL: UI tests ($SIM_DESTINATION)"
+    summarize_failures "$log"
+    exit 1
+fi
+echo "PASS"
