@@ -1,13 +1,24 @@
 #!/usr/bin/env bash
-# Pick the newest Xcode 27 on the runner. Fails loudly if the image has none,
-# rather than silently building with an older SDK.
+# Select the Xcode CI should use: XCODE_VERSION (e.g. 27.2) if set and installed,
+# otherwise the newest Xcode 27.x by its reported version. Fails loudly rather than
+# silently building with an older SDK.
 set -euo pipefail
 
-xcode="$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1 || true)"
-# Some images ship only /Applications/Xcode.app; accept it if it is Xcode 27.
-if [[ -z "$xcode" ]] && [[ -d /Applications/Xcode.app ]] \
-    && DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer xcodebuild -version | grep -q "^Xcode 27"; then
-    xcode=/Applications/Xcode.app
+version_of() { DEVELOPER_DIR="$1/Contents/Developer" xcodebuild -version 2>/dev/null | awk 'NR==1 {print $2}'; }
+
+xcode=""
+if [[ -n "${XCODE_VERSION:-}" && -d "/Applications/Xcode_${XCODE_VERSION}.app" ]]; then
+    xcode="/Applications/Xcode_${XCODE_VERSION}.app"
+else
+    best=""
+    for app in /Applications/Xcode_27*.app /Applications/Xcode.app; do
+        [[ -d "$app" ]] || continue
+        v="$(version_of "$app")"
+        [[ "$v" == 27* ]] || continue
+        if [[ -z "$best" ]] || [[ "$(printf '%s\n%s\n' "$best" "$v" | sort -V | tail -1)" == "$v" ]]; then
+            best="$v"; xcode="$app"
+        fi
+    done
 fi
 
 if [[ -z "$xcode" ]]; then

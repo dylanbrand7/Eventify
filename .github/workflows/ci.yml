@@ -11,6 +11,10 @@ on:
 permissions:
   contents: read
 
+env:
+  XCODE_VERSION: "27.2" # keep in step with the Xcode used locally
+  SIM_DESTINATION: "platform=iOS Simulator,name=iPhone 17,OS=27.2"
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -40,9 +44,9 @@ jobs:
       matrix:
         include:
           - name: iPhone
-            destination: "platform=iOS Simulator,name=iPhone 17"
+            destination: "platform=iOS Simulator,name=iPhone 17,OS=27.2"
           - name: iPad
-            destination: "platform=iOS Simulator,name=iPad Air 11-inch (M4)"
+            destination: "platform=iOS Simulator,name=iPad Air 11-inch (M4),OS=27.2"
     steps:
       - uses: actions/checkout@v4
       - name: Select newest Xcode 27
