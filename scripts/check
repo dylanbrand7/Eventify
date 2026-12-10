@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# The single pass/fail check: package tests + app build + app unit tests.
+# Prints one line on success; on failure prints only the relevant errors.
+# Used by people, by Claude (Stop hook, test-runner agent) and by CI.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+source scripts/lib.sh
+
+log="$(mktemp -t eventify-check)"
+trap 'rm -f "$log"' EXIT
+
+# 1. EventifyKit: fast, runs on the Mac.
+if ! swift test --package-path Packages/EventifyKit >"$log" 2>&1; then
+    echo "FAIL: EventifyKit tests"
+    summarize_failures "$log"
+    exit 1
+fi
+
+# 2. App target: build + unit tests on a simulator. Build only, until the EventifyTests target exists.
+if [[ -d Eventify.xcodeproj ]]; then
+    if [[ -d EventifyTests ]]; then
+        destination="$SIM_DESTINATION"
+        action=(test -only-testing:EventifyTests)
+    else
+        destination="generic/platform=iOS Simulator"
+        action=(build -quiet)
+    fi
+    if ! xcodebuild "${action[@]}" -destination "$destination" \
+        -project Eventify.xcodeproj -scheme Eventify \
+        >"$log" 2>&1; then
+        echo "FAIL: app build or unit tests ($destination)"
+        summarize_failures "$log"
+        exit 1
+    fi
+    # Guard against a green run that executed nothing (e.g. target missing from the scheme).
+    if [[ "${action[0]}" == test ]] && ! grep -qE "Test run with [1-9][0-9]* test|Executed [1-9][0-9]* test" "$log"; then
+        echo "FAIL: no app unit tests ran ($destination). Is EventifyTests in the Eventify scheme's test action?"
+        exit 1
+    fi
+fi
+
+echo "PASS"

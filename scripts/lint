@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Lint Swift sources. Prints PASS or at most 25 findings.
+set -uo pipefail
+cd "$(dirname "$0")/.."
+source scripts/lib.sh
+
+dirs=()
+for d in Eventify Packages/EventifyKit/Sources Packages/EventifyKit/Tests EventifyWidgets EventifyTests EventifyUITests; do [[ -d "$d" ]] && dirs+=("$d"); done
+
+out="$(xcrun swift format lint --strict --configuration .swift-format --recursive --parallel "${dirs[@]}" 2>&1)"
+if [[ -n "$out" ]]; then
+    echo "FAIL: lint ($(echo "$out" | wc -l | tr -d ' ') findings)"
+    echo "$out" | head -25
+    exit 1
+fi
+echo "PASS"

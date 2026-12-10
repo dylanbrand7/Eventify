@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Format Swift sources in place. With file arguments, formats only those files.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+source scripts/lib.sh
+
+if [[ $# -gt 0 ]]; then
+    xcrun swift format format --in-place --configuration .swift-format "$@"
+else
+    xcrun swift format format --in-place --configuration .swift-format --recursive --parallel $(for d in Eventify Packages/EventifyKit/Sources Packages/EventifyKit/Tests EventifyWidgets EventifyTests EventifyUITests; do [[ -d $d ]] && echo $d; done)
+fi

@@ -7,7 +7,7 @@ Eventify is also a worked example of **agentic coding done well**: the Claude Co
 ## Requirements
 
 - Xcode 27.2+ (Swift 6.4), selected with `xcode-select`
-- iOS 18.0+ deployment target; iOS 18 and iOS 27 simulator runtimes for testing
+- iOS 18.6+ deployment target; iOS 18.6 and iOS 27 simulator runtimes for testing
 - Apple Intelligence hardware to exercise the Foundation Models features (everything else works without it)
 
 ## Getting started
