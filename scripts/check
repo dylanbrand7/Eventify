@@ -19,15 +19,22 @@ fi
 # 2. App target: build + unit tests on a simulator. Build only, until the EventifyTests target exists.
 if [[ -d Eventify.xcodeproj ]]; then
     if [[ -d EventifyTests ]]; then
-        action=(test -only-testing:EventifyTests -destination "$SIM_DESTINATION")
+        destination="$SIM_DESTINATION"
+        action=(test -only-testing:EventifyTests)
     else
-        action=(build -destination "generic/platform=iOS Simulator")
+        destination="generic/platform=iOS Simulator"
+        action=(build -quiet)
     fi
-    if ! xcodebuild "${action[@]}" -quiet \
+    if ! xcodebuild "${action[@]}" -destination "$destination" \
         -project Eventify.xcodeproj -scheme Eventify \
         >"$log" 2>&1; then
-        echo "FAIL: app build or unit tests ($SIM_DESTINATION)"
+        echo "FAIL: app build or unit tests ($destination)"
         summarize_failures "$log"
+        exit 1
+    fi
+    # Guard against a green run that executed nothing (e.g. target missing from the scheme).
+    if [[ "${action[0]}" == test ]] && ! grep -qE "Test run with [1-9][0-9]* test|Executed [1-9][0-9]* test" "$log"; then
+        echo "FAIL: no app unit tests ran ($destination). Is EventifyTests in the Eventify scheme's test action?"
         exit 1
     fi
 fi

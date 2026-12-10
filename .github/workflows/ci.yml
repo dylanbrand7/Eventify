@@ -8,6 +8,9 @@ on:
     - cron: "0 3 * * *" # nightly UI tests
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true

@@ -13,10 +13,12 @@ SIM_DESTINATION="${SIM_DESTINATION:-platform=iOS Simulator,name=iPhone 17}"
 summarize_failures() {
     local log="$1"
     local clean hits
-    clean="$(sed -E 's/\x1b\[[0-9;]*m//g' "$log")"
+    # Strip ANSI colour codes (perl, because BSD sed has no \x1b escape).
+    clean="$(perl -pe 's/\e\[[0-9;]*m//g' "$log")"
     # Prefer precise compiler diagnostics and test failures (file:line: message)...
     hits="$(echo "$clean" | grep -E "^/.+:[0-9]+:[0-9]+: error:|^/.+:[0-9]+: error|✘|Test Case .* failed|Expectation failed|recorded an issue" \
-        | sed -E "s#^$PWD/##" | awk '!seen[$0]++' | head -25)"
+        | awk -v root="$PWD/" '{ if (index($0, root) == 1) $0 = substr($0, length(root) + 1); if (!seen[$0]++) print }' \
+        | head -25)"
     # ...and fall back to generic error lines.
     [[ -z "$hits" ]] && hits="$(echo "$clean" | grep -E "error:|failed|FAILED" | awk '!seen[$0]++' | head -25)"
     if [[ -n "$hits" ]]; then

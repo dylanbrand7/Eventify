@@ -18,8 +18,8 @@ Eventify is a normal SwiftUI project with agentic coding built into its workflow
 | Rules | `.claude/rules/*.md` | Area guidance (views, stores, networking, persistence, AI planning, tests, accessibility). Each has `paths:`, so it loads only when Claude touches matching files. |
 | Skills | `.claude/skills/*/SKILL.md` | On-demand reference (`sources-reference`, `design-system`) and repeatable procedures (`new-feature`, `add-event-source`). Side-effect workflows (`/open-pr`, `/release-check`, `/refresh-setup`) run only when a person types them. |
 | Subagents | `.claude/agents/*.md` | Isolated workers that return summaries: `code-reviewer`, `test-runner` (haiku), `a11y-auditor`, `apple-docs-researcher` (haiku). |
-| Hooks | `.claude/hooks/`, wired in `.claude/settings.json` | Block edits to Xcode-managed, secret and sample files; format every edited Swift file; refuse to finish a turn until `scripts/check` passes. |
-| Permissions | `.claude/settings.json` | Safe build/test/git commands run without prompts; push and PR creation ask; secrets can't be read. |
+| Hooks | `.claude/hooks/`, wired in `.claude/settings.json` | Block edits to Xcode-managed and secret files, overwrites of recorded samples, and any shell command that names a secret file; format every edited Swift file; refuse to finish a turn until `scripts/check` passes. |
+| Permissions | `.claude/settings.json` | Safe build/test/git commands run without prompts; push, PR creation, amend and branch deletion ask; force-push and `rm -r` are denied; secret files are Read-denied. |
 | One check | `scripts/check` | A single pass/fail command used by people, hooks, agents and CI. Prints `PASS` or at most 25 lines. |
 | Changelog | `.claude/CHANGELOG.md` | Every setup change, with the reason. |
 
