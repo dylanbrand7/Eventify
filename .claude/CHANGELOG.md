@@ -12,7 +12,7 @@ Source: the `code-reviewer` subagent's review of PR #1 (10 findings; 8 fixed, 1 
 - **Samples:** the hook now blocks only overwriting an existing recording, so `add-event-source` can save new ones.
 - **Stop gate:** reads `stop_hook_active` to count consecutive blocks, and clears the dirty flag when it gives up, so it can't loop on later turns.
 - **`scripts/check`:** fails if the app test run executed zero tests, and names the destination actually used. ANSI stripping uses `perl` (BSD `sed` has no `\x1b`).
-- **CI:** `permissions: contents: read`.
+- **CI:** `permissions: contents: read`. The first run showed `macos-26` has only Xcode 26.x, so jobs now use GitHub's `xcode-27` runner label (Xcode 27 image, GA October 2026).
 - Kept: the personal `DEVELOPMENT_TEAM` ID in the project. It isn't a secret, it was set in Xcode by the user, and it's needed for signing.
 
 ## 2026-12-09: Initial setup (Phase 0)
