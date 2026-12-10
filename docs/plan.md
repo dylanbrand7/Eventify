@@ -8,7 +8,7 @@
 |---|---|
 | Product | **Eventify**, a day-out planner: what to see, what's on and what the weather allows, near you or anywhere you're going |
 | Publishing | Not planned. App Store quality, "release-ready" without submission. If it ships, it's free, with no ads and no purchases |
-| Platforms | iPhone, iPad, iPhone Duo. **Minimum iOS 18**, built with the iOS 27 SDK and Xcode 27.1 (Swift 6.4) |
+| Platforms | iPhone, iPad, iPhone Duo. **Minimum iOS 18.6** (the lowest Xcode 27.2 offered), built with the iOS 27 SDK and Xcode 27.2 (Swift 6.4) |
 | Stack | Swift 6 language mode, strict concurrency, SwiftUI only, MV with `@Observable` stores and environment injection, a thin client layer |
 | AI | Foundation Models where available (iOS 26+ and an Apple Intelligence device). Every AI feature has a non-AI fallback |
 | CI | GitHub Actions on a public repo |

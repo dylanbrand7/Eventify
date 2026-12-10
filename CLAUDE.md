@@ -1,6 +1,6 @@
 # Eventify
 
-Day-out planner for iPhone, iPad and iPhone Duo. SwiftUI only, iOS 18.0 minimum, built with the iOS 27 SDK (Xcode 27.2, Swift 6.4, Swift 6 language mode, complete strict concurrency).
+Day-out planner for iPhone, iPad and iPhone Duo. SwiftUI only, iOS 18.6 minimum, built with the iOS 27 SDK (Xcode 27.2, Swift 6.4, Swift 6 language mode, complete strict concurrency).
 The app's quality comes first; this repo is also a showcase of the Claude Code setup in `.claude/` (see `docs/agentic-workflow.md`).
 
 ## Commands
@@ -36,9 +36,9 @@ Run `scripts/check` before saying work is done; the Stop hook runs it anyway whe
 4. Use structured concurrency (`async let`, task groups, `.task {}`); no `Task.detached`, no `DispatchQueue`.
 5. Never silence a concurrency diagnostic with `nonisolated(unsafe)` or `@preconcurrency` without asking.
 
-## Availability (iOS 18 floor)
+## Availability (iOS 18.6 floor)
 
-- APIs newer than iOS 18 (Foundation Models: 26; `MKGeocodingRequest`: 26; iOS 27 SwiftUI containers) must sit behind `if #available` / `@available`, with a working fallback.
+- APIs newer than iOS 18.6 (Foundation Models: 26; `MKGeocodingRequest`: 26; iOS 27 SwiftUI containers) must sit behind `if #available` / `@available`, with a working fallback.
 - Check exact iOS 27 API names with the `apple-docs-researcher` agent; don't trust memory for them.
 
 ## Gotchas
